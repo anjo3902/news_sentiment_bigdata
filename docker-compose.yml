@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  news-sentiment-app:
+    build: .
+    container_name: news-sentiment-dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      - GNEWS_API_KEY=${GNEWS_API_KEY:-bcc7305789f59fc33e12fa16e79c2f45}
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    volumes:
+      # Optional: mount volumes for persistent data
+      - ./pred_output:/app/pred_output
+      - ./news_batches:/app/news_batches
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
